@@ -1,0 +1,223 @@
+
+
+一、今天要完成的学习任务
+
+公司反馈中的建议：
+「CCNAを優先し、Packet TracerでVLANやルーティングを1つ実機演習してください。設定内容と結果も記録してください。」
+
+
+
+今天选择了 VLAN 练习。Packet Tracer 是 Cisco 的网络模拟软件，可以在电脑里放置虚拟交换机、电脑和路由器，练习连接、设置和排查网络。这里的“实机演习”指亲手进行实际操作，不要求有真实网络设备。
+
+二、基本概念
+
+1. CCNA：网络基础知识与 Cisco 网络认证相关的学习内容。
+2. VLAN：在一台或多台交换机上，把设备划分成不同的逻辑网络。不同 VLAN 默认不能直接在二层互相通信。
+3. 路由：让不同 IP 网络（例如不同 VLAN）之间转发数据。不同 VLAN 需要路由器或三层交换机才能互通。
+4. 本次练习约定 VLAN 10 使用 192.168.10.0/24，VLAN 20 使用 192.168.20.0/24。这是为了学习方便而采用的地址规划，并不是 VLAN 编号强制决定 IP 地址。
+
+三、软件安装与界面
+
+- 使用 Windows 电脑安装 Cisco Packet Tracer 9.0.1。
+- 启动时询问是否开启 Multi-user（多用户协作）时，选择 No；本次是单机练习，不需要协作功能。
+- 使用 Cisco Networking Academy 账号登录。
+- 当前语言列表中只有 default.ptl，因此界面没有可直接选择的中文语言包。后续通过英文菜单名称加中文解释进行操作。
+
+常用界面词汇：
+- Logical：逻辑工作区，放置和连接网络设备。
+- Network Devices：网络设备。
+- End Devices：终端设备，例如 PC。
+- Switches：交换机类别。
+- Connections：连接线。
+- CLI：命令行界面。
+- Desktop：PC 的桌面选项卡。
+- IP Configuration：IP 地址配置。
+- Command Prompt：电脑的命令提示符。
+
+四、练习拓扑与地址
+
+设备：一台 2960-24TT 交换机、三台 PC。
+连接：
+- PC0 FastEthernet0 → Switch0 FastEthernet0/1
+- PC1 FastEthernet0 → Switch0 FastEthernet0/2
+- PC2 FastEthernet0 → Switch0 FastEthernet0/3
+
+PC 地址：
+- PC0：192.168.10.11，子网掩码 255.255.255.0
+- PC1：192.168.10.12，子网掩码 255.255.255.0
+- PC2：192.168.20.11，子网掩码 255.255.255.0
+- 默认网关：本次没有路由器，保持空白或 0.0.0.0
+
+地址安排的原因：PC0、PC1 属于 VLAN 10，因此使用 192.168.10.x；PC2 属于 VLAN 20，因此使用 192.168.20.x。这样可以清楚表达两个网络的划分。
+
+五、交换机命令及含义
+
+进入特权模式：
+
+命令：
+enable
+
+意思：从普通提示符 Switch> 进入特权提示符 Switch#。
+原因：需要特权模式才能进入配置或执行部分查看命令。
+
+进入全局配置模式：
+
+命令：
+configure terminal
+
+意思：进入全局配置模式，提示符变为 Switch(config)#。
+原因：创建 VLAN、配置端口等操作要在配置模式中进行。
+
+创建 VLAN 10 并命名：
+
+命令：
+vlan 10
+
+意思：创建 VLAN ID 10，并进入该 VLAN 的设置模式。
+原因：后续要把 PC0、PC1 所连接的交换机端口放入这个逻辑网络。
+
+命令：
+name VLAN10
+
+意思：把 VLAN 10 的显示名称设为 VLAN10，便于辨认。实际编号仍是 10。
+
+命令：
+exit
+
+意思：退出当前 VLAN 设置模式，返回上一级配置模式。
+
+创建 VLAN 20 并命名：
+
+命令：
+vlan 20
+
+意思：创建 VLAN ID 20。
+
+命令：
+name VLAN20
+
+意思：把 VLAN 20 的显示名称设为 VLAN20。
+
+命令：
+exit
+
+意思：返回全局配置模式。
+
+将 Fa0/1、Fa0/2 分配给 VLAN 10：
+
+命令：
+interface range fa0/1-2
+
+意思：同时选择 FastEthernet 0/1 到 FastEthernet 0/2 两个端口。
+原因：PC0、PC1 分别接在这两个端口上。
+
+命令：
+switchport mode access
+
+意思：将所选端口设为 access 接入模式。
+原因：电脑等终端设备通常连接到 access 端口，一个 access 端口属于一个 VLAN。
+
+命令：
+switchport access vlan 10
+
+意思：把所选的 Fa0/1、Fa0/2 加入 VLAN 10。
+
+命令：
+exit
+
+意思：退出端口范围设置模式。
+
+将 Fa0/3 分配给 VLAN 20：
+
+命令：
+interface fa0/3
+
+意思：进入 FastEthernet 0/3 单个端口的配置模式。PC2 接在这个端口上。
+
+命令：
+switchport mode access
+
+意思：把 Fa0/3 设为连接终端的 access 模式。
+
+命令：
+switchport access vlan 20
+
+意思：把 Fa0/3 加入 VLAN 20。
+
+命令：
+exit
+
+意思：返回全局配置模式。
+
+结束配置并验证：
+
+命令：
+end
+
+意思：退出配置模式并返回特权模式 Switch#。
+
+命令：
+show vlan brief
+
+意思：简要显示 VLAN 状态及各 VLAN 包含的端口。
+原因：核对配置是否生效。
+
+命令行大小写：Cisco IOS 命令关键字不区分大小写；例如 vlan 与 VLAN 均可。单词之间的空格要保留。
+
+六、配置验证结果
+
+show vlan brief 显示：
+- VLAN 10，名称 VLAN10，状态 active，端口 Fa0/1、Fa0/2。
+- VLAN 20，名称 VLAN20，状态 active，端口 Fa0/3。
+
+这与拓扑连接一致，端口分配正确。
+
+PC0 到 PC1 的测试：
+
+命令：
+ping 192.168.10.12
+
+ping 的意思：发送网络连通性测试数据包，确认目标设备是否能收到并回复。
+结果：成功。发送 4 个数据包，收到 4 个，丢失 0 个（0% loss）。
+说明：PC0、PC1 在同一 VLAN、同一 IP 子网内，可以通信。
+
+PC0 到 PC2 的测试：
+
+命令：
+ping 192.168.20.11
+
+结果：失败。发送 4 个数据包，收到 0 个，丢失 4 个（100% loss）。
+说明：这是本次预期结果。PC0、PC2 属于不同 VLAN 和不同 IP 子网，且没有配置路由器或三层交换机，因此 VLAN 之间不能互通。以后增加路由配置后，可以再练习让 VLAN 10 与 VLAN 20 通信。
+
+七、拓扑图视觉标注
+
+可以用顶部第二排的 Draw Rectangle (R) 工具在 PC0、PC1 周围画无填充边框，再用 Place Note 添加 VLAN 标签。绘图设置中选择 Outline 和 No Fill，边框不会遮住设备。
+建议标签：
+- VLAN 10 — PC0、PC1 — 192.168.10.0/24
+- VLAN 20 — PC2 — 192.168.20.0/24
+
+矩形和 Note 只是拓扑图上的视觉说明，不会改变网络配置。交换机同时承载 VLAN 10 和 VLAN 20，可以留在框外，并标注：Fa0/1、Fa0/2 → VLAN 10；Fa0/3 → VLAN 20。
+
+八、今天任务完成情况
+
+- 已安装并打开 Packet Tracer。
+- 已搭建一台交换机、三台 PC 的拓扑，并连接设备。
+- 已设置三台 PC 的 IP 地址。
+- 已创建 VLAN 10、VLAN 20，并分配交换机端口。
+- 已用 show vlan brief 验证配置。
+- 已测试同 VLAN 通信成功、不同 VLAN 在未配置路由时通信失败。
+- Packet Tracer 标题栏曾显示文件名 VLAN_Practice.pkt。
+- 如需提交给领导，建议把下方日语总结粘贴到学习报告，并附上 VLAN 列表及 ping 结果截图。
+- “优先学习 CCNA”是持续性的学习方向；本次完成了其中一次 VLAN 实操，之后仍应继续 CCNA 学习。
+
+九、可复制到周学习报告的日语总结
+
+Packet Tracerを使用し、スイッチ1台とPC3台でVLANの演習を行いました。
+VLAN10にPC0とPC1、VLAN20にPC2を割り当てました。
+Fa0/1とFa0/2をVLAN10、Fa0/3をVLAN20に設定しました。
+
+PC0からPC1へのpingは成功し、4パケット送信・4パケット受信、損失率0％でした。
+PC0からPC2へのpingは失敗し、4パケットすべてがタイムアウトしました。
+ルーターを設定していないため、異なるVLAN間では通信できないことを確認しました。
+
+今回の演習を通じて、VLANによってネットワークを論理的に分割できることと、異なるVLAN間の通信にはルーティングが必要であることを学びました。
